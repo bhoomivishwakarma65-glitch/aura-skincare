@@ -7,6 +7,11 @@ import {
 } from "lucide-react";
 import "./App.css";
 import React from "react";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://aura-skincare-51s6.onrender.com"
+    : "http://localhost:5000");
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
@@ -651,65 +656,67 @@ const [cancelling, setCancelling] = useState(false);
   const [assistantEnabled, setAssistantEnabled] = useState(true);
 
   // Fetch customers
-  useEffect(() => {
-    if (page !== "Customers") return;
+  // Fetch customers
+useEffect(() => {
+  if (page !== "Customers") return;
 
-    const fetchCustomers = async () => {
-      setLoadingCustomers(true);
-      setCustomerError("");
+  const fetchCustomers = async () => {
+    setLoadingCustomers(true);
+    setCustomerError("");
 
-      try {
-        const response = await fetch(
-          "http://localhost:5000/api/customers"
-        );
-        const result = await response.json();
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/customers`
+      );
 
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || "Could not load customers");
-        }
+      const result = await response.json();
 
-        setCustomers(result.customers || []);
-      } catch (error) {
-        setCustomerError(error.message);
-      } finally {
-        setLoadingCustomers(false);
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not load customers");
       }
-    };
 
-    fetchCustomers();
-  }, [page]);
+      setCustomers(result.customers || []);
+    } catch (error) {
+      setCustomerError(error.message);
+    } finally {
+      setLoadingCustomers(false);
+    }
+  };
 
+  fetchCustomers();
+}, [page]);
   // Fetch orders from Supabase
-  useEffect(() => {
-    if (page !== "Orders") return;
+  // Fetch orders from Supabase
+useEffect(() => {
+  if (page !== "Orders") return;
 
-    const fetchOrders = async () => {
-      setLoadingOrders(true);
-      setOrderError("");
+  const fetchOrders = async () => {
+    setLoadingOrders(true);
+    setOrderError("");
 
-      try {
-        const response = await fetch(
-          "http://localhost:5000/api/orders"
-        );
-        const result = await response.json();
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/orders`
+      );
 
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || "Could not load orders");
-        }
+      const result = await response.json();
 
-        setOrders(result.orders || []);
-      } catch (error) {
-        setOrderError(error.message);
-      } finally {
-        setLoadingOrders(false);
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not load orders");
       }
-    };
 
-    fetchOrders();
-  }, [page]);
+      setOrders(result.orders || []);
+    } catch (error) {
+      setOrderError(error.message);
+    } finally {
+      setLoadingOrders(false);
+    }
+  };
 
+  fetchOrders();
+}, [page]);
 
-
+// Verify customer order
 // Verify customer order
 const handleVerifyOrder = async (e) => {
   e.preventDefault();
@@ -720,7 +727,7 @@ const handleVerifyOrder = async (e) => {
 
   try {
     const response = await fetch(
-      "http://localhost:5000/api/orders/verify",
+      `${API_BASE_URL}/api/orders/verify`,
       {
         method: "POST",
         headers: {
@@ -751,7 +758,7 @@ const handleVerifyOrder = async (e) => {
   }
 };
 
-
+// Cancel customer order
 // Cancel customer order
 const handleCancelOrder = async (e) => {
   e.preventDefault();
@@ -764,7 +771,7 @@ const handleCancelOrder = async (e) => {
 
   try {
     const response = await fetch(
-      "http://localhost:5000/api/orders/cancel",
+      `${API_BASE_URL}/api/orders/cancel`,
       {
         method: "POST",
         headers: {
@@ -782,7 +789,9 @@ const handleCancelOrder = async (e) => {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(result.error || "Order cancellation failed.");
+      throw new Error(
+        result.error || "Order cancellation failed."
+      );
     }
 
     setCancelSuccess(result.message);
@@ -805,53 +814,52 @@ const handleCancelOrder = async (e) => {
   }
 };
 
-
   // Add customer
-  const addCustomer = async (e) => {
-    e.preventDefault();
+  // Add customer
+const addCustomer = async (e) => {
+  e.preventDefault();
 
-    if (!customerName.trim()) return;
+  if (!customerName.trim()) return;
 
-    setAddingCustomer(true);
-    setCustomerError("");
+  setAddingCustomer(true);
+  setCustomerError("");
 
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/customers",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: customerName.trim(),
-            email: customerEmail.trim(),
-            phone: customerPhone.trim(),
-          }),
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not add customer");
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/customers`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: customerName.trim(),
+          email: customerEmail.trim(),
+          phone: customerPhone.trim(),
+        }),
       }
+    );
 
-      setCustomers((previous) => [
-        result.customer,
-        ...previous,
-      ]);
+    const result = await response.json();
 
-      setCustomerName("");
-      setCustomerEmail("");
-      setCustomerPhone("");
-    } catch (error) {
-      setCustomerError(error.message);
-    } finally {
-      setAddingCustomer(false);
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Could not add customer");
     }
-  };
 
+    setCustomers((previous) => [
+      result.customer,
+      ...previous,
+    ]);
+
+    setCustomerName("");
+    setCustomerEmail("");
+    setCustomerPhone("");
+  } catch (error) {
+    setCustomerError(error.message);
+  } finally {
+    setAddingCustomer(false);
+  }
+};
   // Demo calls
   const calls = [
     {
